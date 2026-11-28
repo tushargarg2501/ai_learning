@@ -17,3 +17,4 @@ pinecone
 langchain-pinecone; python_version < "3.14"
 langchain-classic
 lark
+ragas>=0.4,<1.0

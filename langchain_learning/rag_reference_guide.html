@@ -394,6 +394,7 @@
         <li><a href="#reranking">Reranking</a></li>
         <li><a href="#adaptive">Adaptive RAG</a></li>
         <li><a href="#crag">Corrective RAG (CRAG)</a></li>
+        <li><a href="#ragas-eval">Evaluating RAG with Ragas</a></li>
         <li><a href="#project">Your coffee project, traced</a></li>
         <li><a href="#production">What production readiness adds</a></li>
         <li><a href="#glossary">Glossary and review questions</a></li>
@@ -826,8 +827,71 @@ Question → local retrieval → grade evidence
       </p>
     </section>
 
+    <section id="ragas-eval">
+      <h2>12. Evaluating RAG with Ragas</h2>
+      <p>
+        <strong>Ragas</strong> is an evaluation framework. It doesn’t choose
+        retrieval strategies or improve answers by itself; it scores a set of
+        question-answer-context examples to help identify where a RAG pipeline
+        needs work.
+      </p>
+      <p>A Ragas evaluation sample typically contains:</p>
+      <ul>
+        <li><strong>User input:</strong> the question asked.</li>
+        <li><strong>Response:</strong> the answer produced by your application.</li>
+        <li><strong>Retrieved contexts:</strong> passages the answer was based on.</li>
+        <li><strong>Reference:</strong> an expected answer for metrics that need one.</li>
+      </ul>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Metric</th><th>What it asks</th><th>How to read it</th></tr></thead>
+          <tbody>
+            <tr><td>Faithfulness</td><td>Are response claims supported by retrieved context?</td><td>Low scores can indicate hallucination or missing grounding.</td></tr>
+            <tr><td>Answer relevancy</td><td>Does the response address the user's question?</td><td>Low scores can indicate a response that misses the request.</td></tr>
+            <tr><td>Context precision</td><td>Are useful contexts ranked ahead of irrelevant ones?</td><td>Low scores suggest retrieval returns distracting passages.</td></tr>
+            <tr><td>Context recall</td><td>Did retrieved contexts contain the information needed for the reference answer?</td><td>Low scores suggest the retriever missed required evidence.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Ragas in this Adaptive RAG example</h3>
+      <p>
+        Running the evaluation uses the built-in coffee questions and reference
+        answers. It exercises Simple Similarity, MultiQuery, and Self-Query, then
+        records the final answer and reranked contexts. Web search is disabled
+        during evaluation so external results cannot hide a local-retrieval
+        failure.
+      </p>
+      <pre class="code">.venv-rag/bin/python adaptive_rag_learning.py --evaluate</pre>
+      <p>
+        The Ragas LLM judge needs to follow structured evaluation prompts. The
+        evaluation defaults to <code>qwen2.5:7b</code>, which must be installed
+        in Ollama. Override it with <code>RAGAS_EVAL_MODEL</code> if needed:
+      </p>
+      <pre class="code">ollama pull llama3.1:8b
+RAGAS_EVAL_MODEL=llama3.1:8b .venv-rag/bin/python adaptive_rag_learning.py --evaluate</pre>
+      <p>
+        The per-question scores are written to
+        <code>artifacts/adaptive_rag_evaluation.csv</code>. The evaluation judge
+        uses the local model named by <code>RAGAS_EVAL_MODEL</code>, defaulting to
+        <code>qwen2.5:7b</code>. Ragas is configured with a 600-second per-metric
+        timeout and one concurrent worker to reduce local-model timeouts.
+        Evaluation uses Pinecone and Ollama locally but disables web search.
+      </p>
+      <div class="callout warning">
+        Ragas scores are estimates, not ground truth. LLM judges can misread
+        evidence, and a small set of examples is not a reliable benchmark. Review
+        outputs, grow the dataset, and compare scores with human judgments.
+      </div>
+      <p class="small">
+        This project's dependency range is <code>ragas&gt;=0.4,&lt;1.0</code> because
+        the example uses the current Ragas evaluator with its compatible built-in
+        metrics. Metric exports are evolving, so check the installed version if
+        upgrading Ragas.
+      </p>
+    </section>
+
     <section id="project">
-      <h2>12. Your coffee RAG, end to end</h2>
+      <h2>13. Your coffee RAG, end to end</h2>
       <p>The current demo has three small source pages:</p>
       <ul>
         <li><code>cold_brew.html</code>: steep coarse grounds in cool water; strain; serve over ice or dilute.</li>
@@ -868,7 +932,7 @@ Question → local retrieval → grade evidence
     </section>
 
     <section id="production">
-      <h2>13. What production readiness adds</h2>
+      <h2>14. What production readiness adds</h2>
       <p>
         A RAG system can demonstrate many techniques and still not be production
         ready. Production readiness means the whole service is reliable, secure,
@@ -902,7 +966,7 @@ Question → local retrieval → grade evidence
     </section>
 
     <section id="glossary">
-      <h2>14. Glossary and review questions</h2>
+      <h2>15. Glossary and review questions</h2>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Term</th><th>Plain-language meaning</th></tr></thead>

@@ -1,5 +1,6 @@
-"""Route coffee questions to a suitable retriever, rerank, and answer from context."""
+"""Route coffee questions, answer with evidence, and optionally evaluate with Ragas."""
 
+import argparse
 import hashlib
 import os
 from enum import StrEnum
@@ -41,6 +42,28 @@ MULTI_QUERY_CUES = (
     "what kind",
 )
 WEB_SEARCH_PROVIDERS = ("yahoo", "brave", "startpage", "mojeek")
+EVALUATION_CASES = (
+    (
+        "How do I make cold brew coffee?",
+        "Steep coarse coffee grounds in cool water for an extended time, strain "
+        "the grounds, then serve over ice or dilute to taste.",
+    ),
+    (
+        "What kind of coffee brewing methods are described?",
+        "The guides describe pour-over, espresso, and cold brew methods.",
+    ),
+    (
+        "What is espresso and how is it brewed? Find the espresso guide.",
+        "Espresso is a concentrated coffee brewed by forcing hot water through "
+        "finely ground coffee under pressure. A balanced espresso often has "
+        "sweetness, acidity, and a pleasant finish.",
+    ),
+    (
+        "What is pour-over coffee?",
+        "Pour-over is a manual method where hot water is poured over ground coffee "
+        "in a filter. Pour slowly and evenly for consistent extraction.",
+    ),
+)
 
 
 class RetrievalStrategy(StrEnum):
@@ -231,6 +254,7 @@ def correct_retrieval(
     question: str,
     documents: list[Document],
     grader_llm: ChatOllama,
+    allow_web_search: bool = True,
 ) -> list[Document]:
     """Check local evidence; use web search when it cannot answer the question."""
     relevant_documents = []
@@ -277,6 +301,10 @@ def correct_retrieval(
             f"{grade.reason} Web search is not needed."
         )
         return relevant_documents
+
+    if not allow_web_search:
+        print("Local evidence was insufficient; web search is disabled for evaluation.")
+        return []
 
     print(
         "CRAG judged local evidence insufficient. Trying alternate web-search "
@@ -331,17 +359,169 @@ def correct_retrieval(
     return []
 
 
+def run_rag_question(
+    question: str,
+    vector_store: PineconeVectorStore,
+    llm: ChatOllama,
+    grader_llm: ChatOllama,
+    reranker: CrossEncoder,
+    allow_web_search: bool = True,
+) -> tuple[str, list[Document], RetrievalStrategy]:
+    strategy, reason = choose_strategy(question)
+    print(f"Selected retriever: {strategy.value} — {reason}")
+
+    retrievers = build_retrievers(vector_store, llm)
+    candidates = retrievers[strategy].invoke(question)
+    unique_candidates: dict[tuple[str, str], Document] = {}
+    for document in candidates:
+        key = (
+            str(document.metadata.get("source", "")),
+            document.page_content,
+        )
+        unique_candidates[key] = document
+
+    corrected_documents = correct_retrieval(
+        question,
+        list(unique_candidates.values()),
+        grader_llm,
+        allow_web_search=allow_web_search,
+    )
+    if not corrected_documents:
+        return (
+            "I couldn't find enough supporting information in the coffee guides.",
+            [],
+            strategy,
+        )
+
+    scores = reranker.predict(
+        [(question, document.page_content) for document in corrected_documents]
+    )
+    ranked_documents = [
+        document
+        for document, _score in sorted(
+            zip(corrected_documents, scores),
+            key=lambda result: float(result[1]),
+            reverse=True,
+        )[:3]
+    ]
+
+    answer = answer_with_context(question, ranked_documents, llm)
+    return answer, ranked_documents, strategy
+
+
+def evaluate_adaptive_rag(
+    vector_store: PineconeVectorStore,
+    embeddings: OllamaEmbeddings,
+    llm: ChatOllama,
+    grader_llm: ChatOllama,
+    reranker: CrossEncoder,
+) -> None:
+    os.environ.setdefault("RAGAS_DO_NOT_TRACK", "true")
+    from ragas import EvaluationDataset, evaluate
+    from ragas.metrics import (
+        answer_relevancy,
+        context_precision,
+        context_recall,
+        faithfulness,
+    )
+    from ragas.run_config import RunConfig
+
+    evaluation_rows = []
+    for question, reference in EVALUATION_CASES:
+        answer, documents, strategy = run_rag_question(
+            question,
+            vector_store,
+            llm,
+            grader_llm,
+            reranker,
+            allow_web_search=False,
+        )
+        if not documents:
+            raise RuntimeError(
+                f"Evaluation question did not retrieve sufficient local evidence: "
+                f"{question!r}. Evaluation stops rather than using web results."
+            )
+        evaluation_rows.append(
+            {
+                "user_input": question,
+                "response": answer,
+                "retrieved_contexts": [
+                    document.page_content for document in documents
+                ],
+                "reference": reference,
+            }
+        )
+        print(f"Prepared Ragas sample using {strategy.value}: {question}")
+
+    dataset = EvaluationDataset.from_list(evaluation_rows)
+    evaluation_llm = ChatOllama(
+        model=os.getenv("RAGAS_EVAL_MODEL", "qwen2.5:7b"),
+        temperature=0,
+        num_ctx=8192,
+    )
+    print(f"Ragas judge model: {evaluation_llm.model}")
+    run_config = RunConfig(
+        timeout=600,
+        max_retries=2,
+        max_wait=30,
+        max_workers=1,
+    )
+    print(
+        "Ragas run config: 600-second per-metric timeout, "
+        "2 attempts, 1 concurrent worker."
+    )
+    results = evaluate(
+        dataset=dataset,
+        metrics=[
+            faithfulness,
+            answer_relevancy,
+            context_precision,
+            context_recall,
+        ],
+        llm=evaluation_llm,
+        embeddings=embeddings,
+        run_config=run_config,
+        raise_exceptions=True,
+    )
+
+    output_dir = PROJECT_DIR / "artifacts"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_path = output_dir / "adaptive_rag_evaluation.csv"
+    results.to_pandas().to_csv(output_path, index=False)
+    print(f"\nRagas scores:\n{results}")
+    print(f"Per-question scores saved to {output_path}")
+    print(
+        "Ragas uses an LLM as a judge. Review sample outputs; set "
+        "RAGAS_EVAL_MODEL to another capable, locally installed model if needed."
+    )
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Run the adaptive coffee RAG demo or evaluate it with Ragas."
+    )
+    parser.add_argument(
+        "--evaluate",
+        action="store_true",
+        help=(
+            "Run the built-in Ragas evaluation set. This uses Pinecone and local "
+            "Ollama but does not call web search."
+        ),
+    )
+    args = parser.parse_args()
+
     load_dotenv(PROJECT_DIR / ".env")
     pinecone_api_key = os.getenv("PINECONE_API_KEY")
     if not pinecone_api_key:
         raise ValueError("Set PINECONE_API_KEY in langchain_learning/.env.")
 
-    question = input(
-        "Ask about coffee (Enter for the sample question): "
-    ).strip()
-    if not question:
-        question = "How is cold brew coffee made?"
+    question = None
+    if not args.evaluate:
+        question = input(
+            "Ask about coffee (Enter for the sample question): "
+        ).strip()
+        if not question:
+            question = "How is cold brew coffee made?"
 
     chunks = load_coffee_chunks()
     embeddings = OllamaEmbeddings(
@@ -356,48 +536,31 @@ def main() -> None:
     )
 
     llm = ChatOllama(model=OLLAMA_MODEL, temperature=0, num_ctx=8192)
-    strategy, reason = choose_strategy(question)
-    print(f"Selected retriever: {strategy.value} — {reason}")
-
-    retrievers = build_retrievers(vector_store, llm)
-    candidates = retrievers[strategy].invoke(question)
-    unique_candidates: dict[tuple[str, str], Document] = {}
-    for document in candidates:
-        key = (
-            str(document.metadata.get("source", "")),
-            document.page_content,
-        )
-        unique_candidates[key] = document
-
     grader_llm = ChatOllama(
         model=OLLAMA_MODEL,
         temperature=0,
         num_ctx=8192,
         format="json",
     )
-    corrected_documents = correct_retrieval(
-        question,
-        list(unique_candidates.values()),
-        grader_llm,
-    )
-    if not corrected_documents:
-        print("CRAG found no relevant local passages or web results.")
+    reranker = CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")
+
+    if args.evaluate:
+        evaluate_adaptive_rag(
+            vector_store,
+            embeddings,
+            llm,
+            grader_llm,
+            reranker,
+        )
         return
 
-    reranker = CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")
-    scores = reranker.predict(
-        [(question, document.page_content) for document in corrected_documents]
+    answer, _documents, _strategy = run_rag_question(
+        question or "",
+        vector_store,
+        llm,
+        grader_llm,
+        reranker,
     )
-    ranked_documents = [
-        document
-        for document, _score in sorted(
-            zip(corrected_documents, scores),
-            key=lambda result: float(result[1]),
-            reverse=True,
-        )[:3]
-    ]
-
-    answer = answer_with_context(question, ranked_documents, llm)
     print(f"\nAnswer:\n{answer}")
 
 

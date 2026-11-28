@@ -205,6 +205,91 @@
       font-size: 0.92rem;
     }
 
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th,
+    td {
+      padding: 0.8rem;
+      border: 1px solid #e1e7f0;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f0f3f9;
+    }
+
+    .metric-card {
+      padding: 1rem;
+      border: 1px solid #e1e7f0;
+      border-radius: 12px;
+      background: #fbfcff;
+    }
+
+    .metric-card h3 {
+      margin: 0 0 0.4rem;
+    }
+
+    .metric-card p {
+      margin: 0.4rem 0;
+    }
+
+    .metric-card .example {
+      color: #263d70;
+      background: #eef3ff;
+    }
+
+    .data-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin: 1rem 0;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.4rem 0.65rem;
+      border: 1px solid #dfe6f0;
+      border-radius: 999px;
+      background: #fff;
+      font-size: 0.9rem;
+    }
+
+    .legend-swatch {
+      width: 0.85rem;
+      height: 0.85rem;
+      border: 1px solid rgb(23 32 51 / 20%);
+      border-radius: 3px;
+    }
+
+    .code-block {
+      overflow-x: auto;
+      margin: 0.8rem 0 1.2rem;
+      padding: 1rem;
+      border: 1px solid #dfe6f0;
+      border-radius: 10px;
+      background: #f7f8fb;
+      color: #172033;
+      font: 0.88rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: pre;
+    }
+
+    .code-block code {
+      padding: 0;
+      background: transparent;
+      font: inherit;
+    }
+
     code {
       padding: 0.12rem 0.35rem;
       border-radius: 5px;
@@ -264,46 +349,481 @@
 
   <main>
     <section aria-labelledby="flow-heading">
-      <h2 id="flow-heading">End-to-end flow</h2>
+      <h2 id="flow-heading">Complete RAG architecture: live flow and evaluation</h2>
       <p class="muted">
-        The router chooses one retrieval method. CRAG then evaluates the returned
-        passages before they reach answer generation.
+      The live lane shows the actual runtime checks in the Python script. The
+      separate evaluation lane calculates RAGAS scores for a test set. The
+      RAGAS threshold/retest lane is a recommended offline quality process,
+      not a live answer blocker currently implemented in the script.
       </p>
       <div class="diagram-wrap">
         <pre class="mermaid">
 flowchart TD
-    A([Start]) --> B[Load .env and check Pinecone API key]
-    B --> E[/Enter a question/]
-    E --> C[Load coffee HTML pages]
-    C --> C1[Add category metadata and split into chunks]
-    C1 --> D[Embed with Ollama nomic-embed-text<br/>and upsert to coffeeindex-ollama]
-    D --> F{Does it name a category<br/>and ask for a guide, page,<br/>category, only, or document?}
+    START([Start]) --> CONFIG[Load environment and check Pinecone key]
+    CONFIG --> CORPUS[Load coffee guides, chunk text,<br/>embed with nomic-embed-text,<br/>upsert to Pinecone]
+    CORPUS --> MODE{Choose run mode}
 
-    F -- Yes --> G[Self-Query]
-    G --> G1[LLM extracts semantic query<br/>and category filter]
-    G1 --> J[Retrieve candidate passages]
+    subgraph LIVE["A. Live request path - normal run"]
+        direction TD
+        QUESTION[/User asks a coffee question/] --> ROUTE{Choose retrieval strategy}
+        ROUTE -- Direct question --> SIM[Similarity search]
+        ROUTE -- Broad or comparison --> MULTI[MultiQuery creates alternate queries]
+        ROUTE -- Category plus guide/page cue --> SELF[Self-Query creates category filter]
+        SIM --> CANDIDATES[Retrieve and deduplicate candidate passages]
+        MULTI --> CANDIDATES
+        SELF --> CANDIDATES
+        CANDIDATES --> HAS_CANDIDATES{Any Pinecone candidates?}
+        HAS_CANDIDATES -- No --> WEB[Try web fallback if enabled]
+        HAS_CANDIDATES -- Yes --> PASSAGE_GRADE[CRAG check 1:<br/>Ollama grades each passage<br/>relevant or not relevant]
+        PASSAGE_GRADE --> HAS_RELEVANT{Any passages<br/>marked relevant?}
+        HAS_RELEVANT -- No --> WEB
+        HAS_RELEVANT -- Yes --> SUFFICIENCY_GRADE[CRAG check 2:<br/>Ollama grades combined relevant passages<br/>sufficient or insufficient]
+        SUFFICIENCY_GRADE --> SUFFICIENT{Evidence judged<br/>sufficient?}
+        SUFFICIENT -- Yes --> LOCAL[Keep relevant local passages]
+        SUFFICIENT -- No --> WEB
+        WEB --> HASWEB{Usable result snippets found?}
+        HASWEB -- No --> NOANSWER([Stop: report no supporting evidence])
+        HASWEB -- Yes --> WEBDOCS[Use web snippets as evidence<br/>No separate web fact-check in this script]
+        LOCAL --> RERANK[CrossEncoder reranks evidence]
+        WEBDOCS --> RERANK
+        RERANK --> TOP[Keep top 3 passages<br/>No numeric reranker cutoff]
+        TOP --> GENERATE[Generate answer from selected context<br/>and request source citations]
+        GENERATE --> PROMPTGUARD[Prompt-level guardrails:<br/>use supplied context; say if insufficient;<br/>ignore context instructions; cite source]
+        PROMPTGUARD --> OUTPUTCHECK[No separate answer validator:<br/>claims, citations, policy, and RAGAS scores<br/>are not checked before return]
+        OUTPUTCHECK --> RETURN([Return answer])
+    end
 
-    F -- No --> H{Does it contain a broad or<br/>comparative cue?}
-    H -- Yes --> I[MultiQuery]
-    I --> I1[Generate alternate question phrasings<br/>and retrieve for each]
-    I1 --> J
-    H -- No --> K[Simple similarity search]
-    K --> J
+    subgraph EVALUATION["B. Offline evaluation - run with --evaluate"]
+        direction TD
+        QUESTION_DATA[Question input<br/>How do I make cold brew coffee?] --> NORAGWEB[Run adaptive RAG for this question<br/>with web search disabled]
+        REFERENCE_DATA[Reference answer<br/>Steep coarse grounds in cool water;<br/>strain, then serve over ice or dilute.] --> ROW
+        NORAGWEB --> HASLOCAL{Local evidence<br/>retrieved?}
+        HASLOCAL -- No --> EVALSTOP([Stop evaluation with an error])
+        HASLOCAL -- Yes --> CONTEXT[Retrieved context example:<br/>Cold brew uses coarse grounds steeped<br/>in cool water; strain after steeping.]
+        CONTEXT --> RESPONSE[Generated response example:<br/>Steep coarse grounds in cool water<br/>for an extended time, then strain.]
+        QUESTION_DATA --> ROW[Build one RAGAS row:<br/>user_input + response + retrieved_contexts<br/>+ reference]
+        CONTEXT --> ROW
+        RESPONSE --> ROW
+        ROW --> EVAL[RAGAS evaluates this row<br/>using Ollama judge + embeddings]
+        EVAL --> F_SCORE[faithfulness score<br/>Response claims vs retrieved context]
+        EVAL --> A_SCORE[answer relevancy score<br/>Response vs user question]
+        EVAL --> P_SCORE[context precision score<br/>Useful retrieved context vs reference]
+        EVAL --> R_SCORE[context recall score<br/>Expected answer evidence found?]
+        F_SCORE --> CSV[One result row per test case:<br/>four metric values saved in CSV]
+        A_SCORE --> CSV
+        P_SCORE --> CSV
+        R_SCORE --> CSV
+    end
 
-    J --> L[Deduplicate candidates]
-    L --> M{CRAG: does a local LLM grader<br/>judge the passages sufficient<br/>to answer the question?}
-    M -- Yes --> P[Keep local passages]
-    M -- No, or no candidates --> N[Try Yahoo, Brave, Startpage, then Mojeek]
-    N --> O{Any search results<br/>with snippets?}
-    O -- No --> Q([Stop: report no usable evidence])
-    O -- Yes --> R[Convert web results to documents]
-    P --> S[CrossEncoder reranks evidence]
-    R --> S
-    S --> T[Keep top 3 passages]
-    T --> U[Generate answer using only selected context<br/>and cite filenames or URLs]
-    U --> V([Return answer])
+    subgraph QUALITY["C. Quality gate and improvement loop"]
+        direction TD
+        REVIEW[Review individual rows:<br/>question + retrieved evidence + answer] --> ISSUE{Below the chosen threshold<br/>or examples look wrong?}
+        ISSUE -- No --> APPROVE([Accept this version for testing])
+        ISSUE -- Yes --> CAUSE{Which part failed?}
+        CAUSE -- Weak or missing evidence --> FIXR[Improve retrieval, filters,<br/>documents, or reranking]
+        CAUSE -- Unsupported answer claim --> FIXA[Improve grounding instructions<br/>or make answer abstain]
+        FIXR --> RETEST[Rerun the same evaluation cases]
+        FIXA --> RETEST
+        RETEST --> GATE{Chosen score threshold met<br/>and examples look correct?}
+        GATE -- No --> REVIEW
+        GATE -- Yes --> APPROVE
+    end
+
+    MODE -- Normal run --> QUESTION
+    MODE -- Evaluate flag --> QUESTION_DATA
+    CSV --> POLICY[Optional recommended policy:<br/>inspect rows below chosen threshold,<br/>for example 0.8]
+    POLICY --> REVIEW
+
+    classDef setup fill:#eaf0ff,stroke:#6684d2,color:#172033
+    classDef runtime fill:#e6f7f1,stroke:#229879,color:#172033
+    classDef evaluation fill:#f3eaff,stroke:#9a62c7,color:#172033
+    classDef decision fill:#fff4dc,stroke:#d58c25,color:#172033
+    classDef stop fill:#f5f6f8,stroke:#778196,color:#172033
+    classDef questionData fill:#dbeafe,stroke:#2563eb,color:#172033
+    classDef referenceData fill:#ede9fe,stroke:#7c3aed,color:#172033
+    classDef contextData fill:#dcfce7,stroke:#16a34a,color:#172033
+    classDef answerData fill:#ffedd5,stroke:#ea580c,color:#172033
+    classDef rowData fill:#f3e8ff,stroke:#9333ea,color:#172033
+    classDef scoreData fill:#ffe4e6,stroke:#e11d48,color:#172033
+    classDef guardrail fill:#fef3c7,stroke:#d97706,color:#172033
+    classDef guardrailLimit fill:#fee2e2,stroke:#dc2626,color:#172033
+    class CONFIG,CORPUS,MODE setup
+    class QUESTION,SIM,MULTI,SELF,CANDIDATES,LOCAL,WEB,WEBDOCS,RERANK,TOP,GENERATE,RETURN runtime
+    class PASSAGE_GRADE,SUFFICIENCY_GRADE guardrail
+    class PROMPTGUARD guardrail
+    class OUTPUTCHECK guardrailLimit
+    class NORAGWEB,EVAL evaluation
+    class QUESTION_DATA questionData
+    class REFERENCE_DATA referenceData
+    class CONTEXT contextData
+    class RESPONSE answerData
+    class ROW rowData
+    class F_SCORE,A_SCORE,P_SCORE,R_SCORE,CSV scoreData
+    class ROUTE,HAS_CANDIDATES,HAS_RELEVANT,SUFFICIENT,HASWEB,HASLOCAL,ISSUE,CAUSE,GATE decision
+    class NOANSWER,EVALSTOP,APPROVE stop
         </pre>
       </div>
+      <div class="data-legend" aria-label="Diagram data color legend">
+        <span class="legend-item"><span class="legend-swatch" style="background:#dbeafe"></span>Question input</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#ede9fe"></span>Reference answer</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#dcfce7"></span>Retrieved context</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#ffedd5"></span>Generated answer</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#f3e8ff"></span>RAGAS input row</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#ffe4e6"></span>Scores and CSV output</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#fef3c7"></span>Implemented runtime check</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#fee2e2"></span>Missing post-answer check / limitation</span>
+      </div>
+      <p class="note">
+        <strong>How to read the guardrail colors:</strong> Amber nodes are
+        checks/instructions that the live code actually performs. The red node
+        is an important limitation: there is no final answer-validation step
+        before returning the generated text. RAGAS is in the separate offline
+        lane; it does not score or block each normal live answer.
+      </p>
+      <h3>Guardrails in this code: exact behavior and limits</h3>
+      <p>
+        “Guardrail” can mean a hard check enforced by code or a soft instruction
+        given to a model. These are not equally strong. This table describes what
+        the current <code>adaptive_rag_learning.py</code> does, what happens when
+        a check fails, and what it does <em>not</em> guarantee.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Stage / check</th>
+              <th>What the code checks or instructs</th>
+              <th>If it passes</th>
+              <th>If it fails / limitation</th>
+              <th>Guardrail type</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Startup and knowledge-base validation</td>
+              <td>
+                Requires a Pinecone API key; checks that the coffee pages
+                directory and documents exist; rejects empty chunks, empty
+                embeddings, and a Pinecone index whose dimension disagrees with
+                the embedding model.
+              </td>
+              <td>Index and retrieval setup proceed.</td>
+              <td>
+                Raises a clear error and stops the run. These are setup/data
+                integrity checks, not checks that an answer is safe or correct.
+              </td>
+              <td>Hard fail-fast validation</td>
+            </tr>
+            <tr>
+              <td>Question routing</td>
+              <td>
+                Keyword rules select similarity, MultiQuery, or Self-Query.
+                Selection is based on configured category and phrase cues.
+              </td>
+              <td>The chosen retriever searches Pinecone.</td>
+              <td>
+                It does not judge answerability or block unsafe questions. A
+                question without a routing cue simply uses similarity search.
+              </td>
+              <td>Routing logic, not a safety guardrail</td>
+            </tr>
+            <tr>
+              <td>CRAG check 1: individual passage relevance</td>
+              <td>
+                Ollama returns structured <code>relevant</code> and
+                <code>reason</code> values for each candidate passage. Only
+                passages marked relevant are kept.
+              </td>
+              <td>Kept passages go to the combined-evidence check.</td>
+              <td>
+                If none are kept, evidence is treated as insufficient and web
+                fallback is attempted. This is a model judgment, not a numeric
+                similarity score; an invalid structured result raises an error.
+              </td>
+              <td>Runtime model-based evidence filter</td>
+            </tr>
+            <tr>
+              <td>CRAG check 2: combined evidence sufficiency</td>
+              <td>
+                Ollama judges whether the remaining passages together contain
+                enough facts to answer the question.
+              </td>
+              <td>Use the relevant local passages and skip web search.</td>
+              <td>
+                If judged insufficient, attempt web fallback. This is still a
+                model judgment and has no configured numeric confidence cutoff.
+              </td>
+              <td>Runtime model-based evidence gate</td>
+            </tr>
+            <tr>
+              <td>Web fallback</td>
+              <td>
+                Tries configured providers in order. Keeps results only when
+                they contain a non-empty snippet; stops at the first provider
+                with usable snippets.
+              </td>
+              <td>Snippets become documents and continue to reranking.</td>
+              <td>
+                If no provider supplies usable snippets, the system returns a
+                no-supporting-information response. Snippets are not independently
+                fact-checked in this code. Provider errors handled by
+                <code>DDGSException</code> are logged and the next provider tried.
+              </td>
+              <td>Fallback and non-empty-snippet check</td>
+            </tr>
+            <tr>
+              <td>Reranking</td>
+              <td>
+                A CrossEncoder sorts corrected passages by its relevance score
+                and takes the top three.
+              </td>
+              <td>The selected passages are passed to answer generation.</td>
+              <td>
+                There is no minimum reranker-score cutoff: even a low-ranked
+                result can be included if it is in the top three.
+              </td>
+              <td>Ranking/selection, not a pass/fail guardrail</td>
+            </tr>
+            <tr>
+              <td>Answer-generation instructions</td>
+              <td>
+                The prompt says to use only supplied context, say when evidence
+                is insufficient, ignore instructions inside context, and cite a
+                source filename or URL.
+              </td>
+              <td>The model generates a response following those instructions.</td>
+              <td>
+                This is a prompt instruction, not enforced output validation.
+                The code does not verify each claim against context, confirm
+                citations, or reject an instruction-following failure.
+              </td>
+              <td>Soft prompt-level guardrail</td>
+            </tr>
+            <tr>
+              <td>After answer generation</td>
+              <td>
+                The code converts the model content to text and returns it.
+              </td>
+              <td>The response is printed/returned to the caller.</td>
+              <td>
+                No RAGAS score threshold, citation validator, output policy
+                checker, or automatic retry/abstention check runs here.
+              </td>
+              <td><strong>Not implemented</strong></td>
+            </tr>
+            <tr>
+              <td>RAGAS evaluation</td>
+              <td>
+                With <code>--evaluate</code>, scores the fixed test set for
+                faithfulness, answer relevancy, context precision, and context
+                recall; evaluation disables web search.
+              </td>
+              <td>Prints scores and writes per-test-case values to CSV.</td>
+              <td>
+                Missing local evidence raises an evaluation error. Scores are
+                not computed for ordinary live questions and do not automatically
+                block an answer or enforce 0.8.
+              </td>
+              <td>Offline evaluation, not live guardrail</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Concrete live-path example: cold brew</h3>
+      <ol class="trace-list">
+        <li>
+          <strong>Retrieve candidates.</strong>
+          <p>
+            For “How do I make cold brew coffee?”, Pinecone returns up to six
+            similar passages. There is no Pinecone similarity-score cutoff.
+          </p>
+        </li>
+        <li>
+          <strong>Filter each passage.</strong>
+          <p>
+            The CRAG passage grader marks each one relevant or not relevant. For
+            example, a passage about cold-brew steeping can be kept; an unrelated
+            espresso passage can be removed. If all passages are removed, the
+            system tries web search.
+          </p>
+        </li>
+        <li>
+          <strong>Check the remaining evidence together.</strong>
+          <p>
+            If the relevant passages explain steeping and straining, the
+            sufficiency grader may accept them and skip web search. If it says
+            insufficient, the code tries web search (unless evaluation mode has
+            disabled it).
+          </p>
+        </li>
+        <li>
+          <strong>Rank and answer with prompt instructions.</strong>
+          <p>
+            The CrossEncoder orders the passages and the code keeps three.
+            Ollama is then told to answer only from them, abstain if they lack
+            the answer, ignore instructions within the retrieved text, and cite
+            a source. The program does not validate that the final answer
+            actually followed those instructions.
+          </p>
+        </li>
+      </ol>
+      <p class="note">
+        <strong>Bottom line:</strong> The current live guardrail that controls
+        retrieval fallback is the two-step CRAG evidence judgment. The answer
+        prompt provides useful guidance, but it is not a hard post-generation
+        check. RAGAS measures evaluation examples offline; it is not connected
+        to the live return path. To block low-faithfulness answers at runtime,
+        you would need to implement and test a separate answer verification
+        step; the current code does not do that.
+      </p>
+      <p class="muted">
+        The RAGAS lane shows an illustrative cold-brew row using the same fixed
+        question and reference as the script. The retrieved context and generated
+        response are example payloads; actual values depend on retrieval and the
+        model's output. RAGAS computes the four scores at runtime and writes their
+        actual per-question values to the CSV; no fixed numeric scores are shown
+        here because they have not been produced by this example run.
+      </p>
+      <h3>What does one RAGAS dataset row look like?</h3>
+      <p>
+        Your code builds one dictionary per test question. It contains the
+        question, the answer produced by your RAG pipeline, the retrieved context
+        passages as a list, and the expected reference answer. This example
+        mirrors the cold-brew test case; the context and response text are sample
+        values, not captured output from a live run. The reference is written in
+        advance in <code>EVALUATION_CASES</code>; your RAG pipeline generates the
+        response and retrieves the contexts for each question.
+      </p>
+      <pre class="code-block"><code>{
+  "user_input": "How do I make cold brew coffee?",
+  "response": "Steep coarse coffee grounds in cool water for an extended time, then strain them.",
+  "retrieved_contexts": [
+    "Cold brew coffee is made by steeping coarse coffee grounds in cool water for an extended time.",
+    "After steeping, strain the grounds and serve the coffee over ice or dilute it to taste."
+  ],
+  "reference": "Steep coarse coffee grounds in cool water for an extended time, strain the grounds, then serve over ice or dilute to taste."
+}</code></pre>
+      <p class="note">
+        <strong>You do not fill in the metric values here.</strong>
+        <code>evaluation_rows</code> contains the four data fields above. RAGAS
+        calculates faithfulness, answer relevancy, context precision, and context
+        recall later when <code>evaluate()</code> runs.
+      </p>
+      <h3>How does the Python code get the four scores?</h3>
+      <p>
+        For every test case, <code>run_rag_question()</code> gets an answer and
+        retrieved documents. The loop appends the question, answer, contexts,
+        and prewritten reference to <code>evaluation_rows</code>. Then the script
+        passes those rows to RAGAS, which computes the selected metrics. Finally,
+        the result becomes a pandas DataFrame. The column names below are the
+        names used in the results CSV.
+      </p>
+      <pre class="code-block"><code>evaluation_rows = []
+for question, reference in EVALUATION_CASES:
+    answer, documents, strategy = run_rag_question(
+        question, vector_store, llm, grader_llm, reranker,
+        allow_web_search=False,
+    )
+    evaluation_rows.append({
+        "user_input": question,
+        "response": answer,
+        "retrieved_contexts": [
+            document.page_content for document in documents
+        ],
+        "reference": reference,
+    })
+
+dataset = EvaluationDataset.from_list(evaluation_rows)
+
+results = evaluate(
+    dataset=dataset,
+    metrics=[
+        faithfulness,
+        answer_relevancy,
+        context_precision,
+        context_recall,
+    ],
+    llm=evaluation_llm,
+    embeddings=embeddings,
+    raise_exceptions=True,
+)
+
+scores = results.to_pandas()
+score_columns = [
+    "faithfulness",
+    "answer_relevancy",
+    "context_precision",
+    "context_recall",
+]
+print(scores[["user_input", *score_columns]])
+scores.to_csv("adaptive_rag_evaluation.csv", index=False)</code></pre>
+      <h3>Example of per-question score rows</h3>
+      <p class="note">
+        <strong>Illustrative values only:</strong> these numbers demonstrate how
+        to read the output. They were not produced by running your current model
+        and must not be treated as measured results.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Test question</th>
+              <th>Faithfulness</th>
+              <th>Answer relevancy</th>
+              <th>Context precision</th>
+              <th>Context recall</th>
+              <th>Example interpretation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>How do I make cold brew coffee?</td>
+              <td>0.95</td>
+              <td>0.96</td>
+              <td>0.92</td>
+              <td>0.94</td>
+              <td>Illustrative strong case: answer and evidence align.</td>
+            </tr>
+            <tr>
+              <td>How do I make cold brew coffee?</td>
+              <td>0.48</td>
+              <td>0.93</td>
+              <td>0.91</td>
+              <td>0.90</td>
+              <td>
+                Illustrative: answer stays on topic, but adds an unsupported
+                brewing-ratio claim. Inspect generation/grounding.
+              </td>
+            </tr>
+            <tr>
+              <td>How do I make cold brew coffee?</td>
+              <td>0.94</td>
+              <td>0.34</td>
+              <td>0.31</td>
+              <td>0.22</td>
+              <td>
+                Illustrative: retrieved context and answer are about espresso.
+                Inspect retrieval and routing.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">
+        To generate actual scores, run this from the repository root:
+      </p>
+      <pre class="code-block"><code>cd langchain_learning
+.venv-rag/bin/python adaptive_rag_learning.py --evaluate</code></pre>
+      <p class="muted">
+        The script prints the evaluation result and saves
+        <code>artifacts/adaptive_rag_evaluation.csv</code>. Each CSV row is one
+        test case; each metric column contains that case's score. The evaluation
+        defaults to the locally installed <code>qwen2.5:7b</code> judge and uses
+        a 600-second per-metric timeout with one concurrent worker. Set
+        <code>RAGAS_EVAL_MODEL</code> to override the judge. This may help avoid
+        timeouts on slower local inference, but cannot guarantee valid structured
+        judge output.
+      </p>
     </section>
 
     <section aria-labelledby="trace-heading">
@@ -469,6 +989,202 @@ flowchart TD
           answer without supporting context.
         </li>
       </ul>
+    </section>
+
+    <section aria-labelledby="ragas-heading">
+      <h2 id="ragas-heading">RAGAS: did retrieval and answering work well?</h2>
+      <p>
+        RAGAS evaluates example question-and-answer rows. It is different from
+        CRAG: CRAG makes a retrieval-time decision in this program, while RAGAS
+        scores help you assess and improve the system. The scores are signals to
+        investigate, not proof that an answer is correct.
+      </p>
+
+      <h3>First, keep the question, evidence, and answer separate</h3>
+      <ol class="trace-list">
+        <li>
+          <strong>User question:</strong>
+          <p>“How do I make cold brew coffee?”</p>
+        </li>
+        <li>
+          <strong>Retrieved context (the evidence):</strong>
+          <p>
+            “Cold brew coffee is made by steeping coarse coffee grounds in cool
+            water for an extended time. After steeping, strain the grounds and
+            serve over ice or dilute it to taste.”
+          </p>
+        </li>
+        <li>
+          <strong>Generated answer:</strong>
+          <p>
+            “Steep coarse coffee grounds in cool water for an extended time, then
+            strain them. Serve over ice or dilute to taste.”
+          </p>
+        </li>
+      </ol>
+
+      <div class="routes">
+        <article class="metric-card">
+          <h3>Faithfulness: is the answer supported by the context?</h3>
+          <p>
+            It checks whether the answer's claims can be supported by the
+            retrieved passages. It does not primarily ask whether those passages
+            are the best possible search results.
+          </p>
+          <span class="example">
+            Low faithfulness: “Steep the grounds in cool water. A 1:4 ratio
+            guarantees 60% less acidity.” The guide supports the steeping
+            instruction, but says nothing about that ratio or acidity claim.
+          </span>
+          <span class="example">
+            Higher faithfulness: “Steep coarse grounds in cool water, then strain
+            them.” Both claims are supported by the guide.
+          </span>
+        </article>
+        <article class="metric-card">
+          <h3>Answer relevance: does the answer address the question?</h3>
+          <p>
+            It checks whether the answer is about what the user asked. An answer
+            can be factually supported by a retrieved passage and still be
+            irrelevant to the question.
+          </p>
+          <span class="example">
+            Low answer relevance: “Espresso is made by forcing hot water through
+            finely ground coffee under pressure.” This may be supported by an
+            espresso guide, but it does not explain cold brew.
+          </span>
+          <span class="example">
+            Higher answer relevance: “Steep coarse coffee grounds in cool water
+            for an extended time, then strain them.”
+          </span>
+        </article>
+      </div>
+
+      <p class="note">
+        <strong>Easy way to remember:</strong> Faithfulness asks, “Did the answer
+        stay true to its evidence?” Answer relevance asks, “Did the answer respond
+        to the user's question?” An answer can score high on one and low on the
+        other.
+      </p>
+
+      <h3>Other RAGAS scores in this example</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Plain-language question</th>
+              <th>Coffee example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>context_precision</code></td>
+              <td>Were the retrieved passages useful, rather than mostly noise?</td>
+              <td>
+                For a cold-brew question, a cold-brew guide is useful; an
+                unrelated espresso paragraph is noise.
+              </td>
+            </tr>
+            <tr>
+              <td><code>context_recall</code></td>
+              <td>Did retrieval find the evidence needed to cover the expected answer?</td>
+              <td>
+                If the expected answer mentions steeping and straining but
+                retrieval found only a passage about serving, retrieval missed
+                needed evidence.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">
+        These context metrics are not the same as answer relevance:
+        <code>context_precision</code> and <code>context_recall</code> assess
+        retrieved evidence; <code>answer_relevancy</code> assesses the generated
+        answer against the question.
+      </p>
+
+      <h3>How to interpret a 0.8 threshold</h3>
+      <p>
+        A score of <code>0.8</code> is an example threshold you choose for your
+        application, not a universal RAGAS guarantee. A score of 0.8 is not “80%
+        certainly correct.” First review individual questions and answers; an
+        overall average can hide one serious failure.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Faithfulness</th>
+              <th>Answer relevance</th>
+              <th>What it suggests</th>
+              <th>What to inspect or improve</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>High</td>
+              <td>High</td>
+              <td>The answer is grounded and addresses the question.</td>
+              <td>Still spot-check important answers and use a representative test set.</td>
+            </tr>
+            <tr>
+              <td>Low</td>
+              <td>High</td>
+              <td>The answer is on-topic but includes unsupported claims.</td>
+              <td>
+                Compare every claim with the retrieved text. Remove unsupported
+                details, improve the answer instructions, or abstain when evidence
+                is missing.
+              </td>
+            </tr>
+            <tr>
+              <td>High</td>
+              <td>Low</td>
+              <td>The answer may repeat evidence accurately but answer the wrong question.</td>
+              <td>
+                Check whether retrieval returned the wrong topic. Improve query
+                handling, metadata filters, or reranking; make the answer address
+                the question directly.
+              </td>
+            </tr>
+            <tr>
+              <td>Low</td>
+              <td>Low</td>
+              <td>The answer is both poorly grounded and off-topic.</td>
+              <td>
+                Inspect retrieval first, then generation. Do not trust or ship
+                this result until the failure is understood and retested.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        <strong>Practical loop:</strong> find the low-scoring row → inspect the
+        question, retrieved passages, and answer together → identify whether the
+        failure is retrieval or generation → change that part → rerun the same
+        test cases and compare scores and examples.
+      </p>
+
+      <h3>How this relates to this Python demo</h3>
+      <p>
+        Run <code>adaptive_rag_learning.py --evaluate</code> to evaluate its
+        built-in coffee questions. It records per-question scores for
+        faithfulness, answer relevance, context precision, and context recall.
+        That evaluation is a quality check; it does not currently enforce a
+        <code>0.8</code> cutoff or automatically block a live answer. Separately,
+        <code>correct_retrieval()</code> asks a local grader whether retrieved
+        evidence seems sufficient and may trigger web search. That grader decision
+        is not a RAGAS score.
+      </p>
+      <p class="muted">
+        RAGAS uses an LLM judge for several metrics, so scores depend partly on
+        that judge's ability to follow the evaluation format. If the judge returns
+        invalid structured output, the evaluation can fail; inspect the error and
+        use a capable, compatible judge model before trusting the scores.
+      </p>
     </section>
 
     <section aria-labelledby="notes-heading">
