@@ -10,6 +10,14 @@ hiring system. Its output can be inaccurate or biased and must not be used as
 the sole basis for employment decisions. A qualified human must review the
 original application materials and independently assess candidates.
 
+## Application screenshot
+
+Candidate names and contact details are obscured in these screenshots.
+
+![HireFlow candidate evaluation interface with identifying details redacted](assets/hireflow-ui-redacted.png)
+
+![HireFlow evaluation results for eight candidates with identifying details redacted](assets/hireflow-ui-eight-candidates-redacted.png)
+
 ## What it does
 
 - Serves a browser-based interface and REST API using FastAPI.
