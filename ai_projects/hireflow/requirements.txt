@@ -1,0 +1,45 @@
+# ── LlamaIndex (ingestion) ──────────────────────────────────────────
+llama-index-core
+llama-index-readers-file
+# Previous OpenAI embedding integration; retained but no longer required:
+# llama-index-embeddings-openai
+
+# ── LangChain (retrieval + generation) ─────────────────────────────
+langchain
+# Previous OpenAI chat integration; retained but no longer required:
+# langchain-openai
+langchain-community
+langchain-ollama
+
+# ── Vector store ────────────────────────────────────────────────────
+pinecone
+
+# ── Reranker ────────────────────────────────────────────────────────
+sentence-transformers
+
+# ── API ─────────────────────────────────────────────────────────────
+fastapi
+uvicorn[standard]
+python-multipart
+
+# ── Async task queue ────────────────────────────────────────────────
+celery
+redis
+
+# Previous OpenAI SDK; retained for reference:
+# openai
+
+# ── Evaluation ──────────────────────────────────────────────────────
+ragas
+
+# ── Observability ───────────────────────────────────────────────────
+mlflow
+prometheus-fastapi-instrumentator
+langfuse
+
+# ── Config ──────────────────────────────────────────────────────────
+pydantic-settings
+python-dotenv
+
+# ── Utilities ───────────────────────────────────────────────────────
+pymupdf
