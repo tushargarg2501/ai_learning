@@ -1,0 +1,27 @@
+langchain-ollama
+langchain-core
+pydantic
+transformers
+torch
+datasets
+python-dotenv
+xgboost
+scikit-learn
+langchain-community
+ddgs
+unstructured
+langchain-text-splitters
+sentence-transformers
+langchain-huggingface
+pinecone
+rank-bm25
+langchain-pinecone; python_version < "3.14"
+langchain-classic
+lark
+ragas>=0.4,<1.0
+uvicorn[standard]
+fastapi
+pydantic-settings
+pymupdf
+numpy
+ollama

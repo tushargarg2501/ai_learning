@@ -1,0 +1,66 @@
+{
+    "id": "Q4",
+    "question": "From when are finance charges applied to cash advances, and do cash advances have an interest-free period?",
+    "expected_section": "Cash advances",
+    "reference": "Finance charges on cash advances apply from the withdrawal or transaction date until repayment in full. Cash advances do not receive an interest-free period. They generally also attract a transaction fee.",
+    "generated_answer": "Cash advances are treated differently from retail purchases. Finance charges on cash advances are applied from the date of the advance, not the date of the purchase. There is no interest-free period for cash advances.",
+    "retrieved_contexts": [
+        "Are cash advances treated exactly like retail purchases? Relevant evidence is the cash-advance section, which says cash advances may have separate fees and finance-charge treatment. A well-formed answer should identify the relevant condition, explain limitations, and avoid inventing missing details.\n\nIf the source does not specify an amount, date, percentage, or procedure, say so. This section contains synthetic examples for testing retrieval. The numbers and rules are invented. A RAG system should answer only from the supplied text and clearly state when the document does not contain a requested real-world value. For a real account, the issuer's official and current terms must be checked. This synthetic sample is for experimenting with PDF extraction, section splitting, paragraph splitting, embeddings, and vector search. Example question: What does the minimum amount due mean? Relevant evidence is the paragraph defining MAD and explaining that paying only the minimum may leave a balance outstanding. For chunking evaluation, keep this explanation with its heading and neighboring paragraphs when possible. A semantic retrieval system should preserve the context needed to interpret the statement accurately. Example question: Are cash advances treated exactly like retail purchases? Relevant evidence is the cash-advance section, which says cash advances may have separate fees and finance-charge treatment. The reader should distinguish the general concept from the fictional example. This example is not a contractual promise, current price, current interest rate, or representation of an actual bank policy. This section contains synthetic examples for testing retrieval. The numbers and rules are invented. A RAG system should answer only from the supplied text and clearly state when the document does not contain a requested real-world value. When",
+        "question: Are cash advances treated exactly like retail purchases? Relevant evidence is the cash-advance section, which says cash advances may have separate fees and finance-charge treatment. For chunking evaluation, keep this explanation with its heading and neighboring paragraphs when possible.\n\nA semantic retrieval system should preserve the context needed to interpret the statement accurately. This section contains synthetic examples for testing retrieval. The numbers and rules are invented. A RAG system should answer only from the supplied text and clearly state when the document does not contain a requested real-world value. The reader should distinguish the general concept from the fictional example. This example is not a contractual promise, current price, current interest rate, or representation of an actual bank policy. Example question: What does the minimum amount due mean? Relevant evidence is the paragraph defining MAD and explaining that paying only the minimum may leave a balance outstanding. When this topic appears in a customer question, retrieval should prefer passages that directly explain the requested concept rather than passages that merely share a common word. Example question: Are cash advances treated exactly like retail purchases? Relevant evidence is the cash-advance section, which says cash advances may have separate fees and finance-charge treatment. A well-formed answer should identify the relevant condition, explain limitations, and avoid inventing missing details. If the source does not specify an amount, date, percentage, or procedure, say so. This section contains synthetic examples for testing retrieval. The numbers and rules are invented. A RAG system should answer only from the supplied text and clearly state when the document does not contain a requested real-world value. For a",
+        "and international transactions may be classified differently under account terms and merchant-category rules. When this topic appears in a customer question, retrieval should prefer passages that directly explain the requested concept rather than passages that merely share a common word.\n\nA cash advance is a transaction in which a cardholder obtains cash using the credit-card account, where that facility is available. Cash advances may be treated differently from retail purchases. A well-formed answer should identify the relevant condition, explain limitations, and avoid inventing missing details. If the source does not specify an amount, date, percentage, or procedure, say so. An issuer's actual terms may specify separate cash-advance fees, finance-charge treatment, limits, and when charges begin. This synthetic document deliberately does not provide real values. For a real account, the issuer's official and current terms must be checked. This synthetic sample is for experimenting with PDF extraction, section splitting, paragraph splitting, embeddings, and vector search. Retail purchases, cash withdrawals, balance transfers, wallet loads, utility payments, education payments, fuel transactions, and international transactions may be classified differently under account terms and merchant-category rules. For chunking evaluation, keep this explanation with its heading and neighboring paragraphs when possible. A semantic retrieval system should preserve the context needed to interpret the statement accurately. A cash advance is a transaction in which a cardholder obtains cash using the credit-card account, where that facility is available. Cash advances may be treated differently from retail purchases. The reader should distinguish the general concept from the fictional example. This example is not a contractual promise, current price, current interest rate, or representation of an actual bank policy. An issuer's actual terms may specify separate cash-advance fees, finance-charge treatment, limits, and when charges begin. This synthetic document deliberately does not provide real values. When this topic appears in a customer question, retrieval should prefer passages that directly explain the requested concept rather than passages that merely share a common word.",
+        "6. Cash Advances and Transaction Categories Approximate target length: 3,200 words (LONG TEST SECTION). A cash advance is a transaction in which a cardholder obtains cash using the credit-card account, where that facility is available. Cash advances may be treated differently from retail purchases. For chunking evaluation, keep this explanation with its heading and neighboring paragraphs when possible. A semantic retrieval system should preserve the context needed to interpret the statement accurately. An issuer's actual terms may specify separate cash-advance fees, finance-charge treatment, limits, and when charges begin. This synthetic document deliberately does not provide real values. The reader should distinguish the general concept from the fictional example. This example is not a contractual promise, current price, current interest rate, or representation of an actual bank policy. Retail purchases, cash withdrawals, balance transfers, wallet loads, utility payments, education payments, fuel transactions, and international transactions may be classified differently under account terms and merchant-category rules. When this topic appears in a customer question, retrieval should prefer passages that directly explain the requested concept rather than passages that merely share a common word. A cash advance is a transaction in which a cardholder obtains cash using the credit-card account, where that facility is available. Cash advances may be treated differently from retail purchases. A well-formed answer should identify the relevant condition, explain limitations, and avoid inventing missing details. If the source does not specify an amount, date, percentage, or procedure, say so. An issuer's actual terms may specify separate cash-advance fees, finance-charge treatment, limits, and when charges begin. This synthetic document deliberately does not provide real values. For a real account, the issuer's official and current terms must be checked. This synthetic sample is for experimenting with PDF extraction, section splitting, paragraph splitting, embeddings, and vector search.",
+        "2. Finance Charges and Interest Calculation Approximate target length: 3,400 words (LONG TEST SECTION). This section explains a fictional method for calculating finance charges. The rates and rules here are invented for chunking experiments and are not actual SBI Card terms or current rates. For chunking evaluation, keep this explanation with its heading and neighboring paragraphs when possible. A semantic retrieval system should preserve the context needed to interpret the statement accurately. A daily balance method considers the balance outstanding on each day of a billing period. The calculation may begin with an opening balance, add posted transactions, subtract credited payments and refunds, and include fees or adjustments as defined by the account terms. The reader should distinguish the general concept from the fictional example. This example is not a contractual promise, current price, current interest rate, or representation of an actual bank policy. For this synthetic example only, assume a hypothetical monthly rate of three percent. A simple daily-rate approximation divides the monthly rate by the number of days used in the calculation. A real issuer may define different periodic rates, rounding rules, compounding conventions, and treatment for transaction categories. When this topic appears in a customer question, retrieval should prefer passages that directly explain the requested concept rather than passages that merely share a common word. This section explains a fictional method for calculating finance charges. The rates and rules here are invented for chunking experiments and are not actual SBI Card terms or current rates. A well-formed answer should identify the relevant condition, explain limitations, and avoid inventing missing details. If the source does not specify an amount, date, percentage, or procedure, say so. A daily balance method considers the balance outstanding on each day of a billing period."
+    ],
+    "source_metadata": [
+        {
+            "child_chunk_number": 7,
+            "page_end": 27,
+            "page_start": 23,
+            "parent_id": "b7fff502601c42e569c9309f1eaaec9b8f7875d58ac18fb11fe5dfe9eb1c559f",
+            "section_number": 10,
+            "section_title": "Illustrative Questions and Worked Examples",
+            "source_file": "SBI_Credit_Card_Policy_Chunking_Test.pdf",
+            "word_count": 272
+        },
+        {
+            "child_chunk_number": 13,
+            "page_end": 27,
+            "page_start": 23,
+            "parent_id": "b7fff502601c42e569c9309f1eaaec9b8f7875d58ac18fb11fe5dfe9eb1c559f",
+            "section_number": 10,
+            "section_title": "Illustrative Questions and Worked Examples",
+            "source_file": "SBI_Credit_Card_Policy_Chunking_Test.pdf",
+            "word_count": 271
+        },
+        {
+            "child_chunk_number": 5,
+            "page_end": 16,
+            "page_start": 13,
+            "parent_id": "1f8f2b220a07f8538a653c1e378d76eb06bb54a833372d656fd1848fd8e41596",
+            "section_number": 6,
+            "section_title": "Cash Advances and Transaction Categories",
+            "source_file": "SBI_Credit_Card_Policy_Chunking_Test.pdf",
+            "word_count": 321
+        },
+        {
+            "child_chunk_number": 1,
+            "page_end": 16,
+            "page_start": 13,
+            "parent_id": "1f8f2b220a07f8538a653c1e378d76eb06bb54a833372d656fd1848fd8e41596",
+            "section_number": 6,
+            "section_title": "Cash Advances and Transaction Categories",
+            "source_file": "SBI_Credit_Card_Policy_Chunking_Test.pdf",
+            "word_count": 295
+        },
+        {
+            "child_chunk_number": 1,
+            "page_end": 6,
+            "page_start": 3,
+            "parent_id": "21644476acc510644e1acb5cfe2c8c0408688d364b56f9f59909acbddb42886b",
+            "section_number": 2,
+            "section_title": "Finance Charges and Interest Calculation",
+            "source_file": "SBI_Credit_Card_Policy_Chunking_Test.pdf",
+            "word_count": 292
+        }
+    ]
+}

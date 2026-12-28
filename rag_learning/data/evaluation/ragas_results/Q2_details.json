@@ -1,0 +1,66 @@
+{
+    "id": "Q2",
+    "question": "What is the possible interest-free credit period, and when can it be suspended?",
+    "expected_section": "Interest-free credit period",
+    "reference": "The interest-free credit period may range from 20 to 50 days, subject to transaction and billing-cycle conditions. It is generally suspended when an earlier statement balance remains unpaid. Cash advances do not receive an interest-free period.",
+    "generated_answer": "The interest-free credit period for a SBI credit card is approximately 900 days. This period is the time between a purchase and the payment due date for the statement containing that purchase. It is not necessarily the same duration for every transaction. The interest-free period can be suspended if the cardholder does not make the required payment by the due date.",
+    "retrieved_contexts": [
+        "3. Interest-Free Period and Billing Cycle Approximate target length: 900 words (MEDIUM). The interest-free period is the time between a purchase and the payment due date for the statement containing that purchase. It is not necessarily the same duration for every transaction. For chunking evaluation, keep this explanation with its heading and neighboring paragraphs when possible. A semantic retrieval system should preserve the context needed to interpret the statement accurately. A billing cycle is the period covered by a statement. The statement date closes the cycle, while the payment due date is the date by which the required payment should be received under the issuer's terms. The reader should distinguish the general concept from the fictional example. This example is not a contractual promise, current price, current interest rate, or representation of an actual bank policy. A purchase posted just after a statement date may appear in the next cycle. A purchase posted shortly before the statement date may appear in the statement that is about to close. Actual cut-off and posting rules vary. When this topic appears in a customer question, retrieval should prefer passages that directly explain the requested concept rather than passages that merely share a common word. The interest-free period is the time between a purchase and the payment due date for the statement containing that purchase. It is not necessarily the same duration for every transaction. A well-formed answer should identify the relevant condition, explain limitations, and avoid inventing missing details. If the source does not specify an amount, date, percentage, or procedure, say so. A billing cycle is the period covered by a statement. The statement date closes the cycle, while the payment due date is the date by which the required payment should be received under the issuer's terms.",
+        "that is about to close. Actual cut-off and posting rules vary. A well-formed answer should identify the relevant condition, explain limitations, and avoid inventing missing details. If the source does not specify an amount, date, percentage, or procedure, say so.\n\nThe interest-free period is the time between a purchase and the payment due date for the statement containing that purchase. It is not necessarily the same duration for every transaction. For a real account, the issuer's official and current terms must be checked. This synthetic sample is for experimenting with PDF extraction, section splitting, paragraph splitting, embeddings, and vector search. A billing cycle is the period covered by a statement. The statement date closes the cycle, while the payment due date is the date by which the required payment should be received under the issuer's terms. For chunking evaluation, keep this explanation with its heading and neighboring paragraphs when possible. A semantic retrieval system should preserve the context needed to interpret the statement accurately. A purchase posted just after a statement date may appear in the next cycle. A purchase posted shortly before the statement date may appear in the statement that is about to close. Actual cut-off and posting rules vary. The reader should distinguish the general concept from the fictional example. This example is not a contractual promise, current price, current interest rate, or representation of an actual bank policy. The interest-free period is the time between a purchase and the payment due date for the statement containing that purchase. It is not necessarily the same duration for every transaction. When this topic appears in a customer question, retrieval should",
+        "The interest-free period is the time between a purchase and the payment due date for the statement containing that purchase. It is not necessarily the same duration for every transaction. When this topic appears in a customer question, retrieval should\n\nSynthetic educational sample — not an official SBI Card policy Page 7 prefer passages that directly explain the requested concept rather than passages that merely share a common word. A billing cycle is the period covered by a statement. The statement date closes the cycle, while the payment due date is the date by which the required payment should be received under the issuer's terms. A well-formed answer should identify the relevant condition, explain limitations, and avoid inventing missing details. If the source does not specify an amount, date, percentage, or procedure, say so. A purchase posted just after a statement date may appear in the next cycle. A purchase",
+        "period. The calculation may begin with an opening balance, add posted transactions, subtract credited payments and refunds, and include fees or adjustments as defined by the account terms. For chunking evaluation, keep this explanation with its heading and neighboring paragraphs\n\nSynthetic educational sample — not an official SBI Card policy Page 3 when possible. A semantic retrieval system should preserve the context needed to interpret the statement accurately. For this synthetic example only, assume a hypothetical monthly rate of three percent. A simple daily-rate approximation divides the monthly rate by the number of days used in the calculation. A real issuer may define different periodic rates, rounding rules, compounding conventions, and treatment for transaction categories. The reader should distinguish the general concept from the fictional example. This example is not a contractual promise, current price, current interest rate, or representation of an actual bank policy. This section explains a fictional method for calculating finance charges. The rates and rules here are invented for chunking experiments and are not actual SBI Card terms or current rates. When this topic appears in a customer question, retrieval should prefer passages that directly explain the requested concept rather than passages that merely share a common word. A daily balance method considers the balance outstanding on each day of a billing period. The calculation may begin with an opening balance, add posted transactions, subtract credited payments and refunds, and include fees or adjustments as defined by the account terms. A well-formed answer should identify the relevant condition, explain limitations, and avoid inventing missing details. If the source does not specify an amount, date, percentage, or procedure, say so. For this synthetic example only, assume a hypothetical monthly rate of three percent. A simple daily-rate approximation divides the monthly rate by the number of days used in the calculation. A real issuer may define different periodic rates, rounding rules, compounding conventions, and treatment for transaction categories. For a real account, the issuer's official and current terms must be checked.",
+        "identify the relevant condition, explain limitations, and avoid inventing missing details. If the source does not specify an amount, date, percentage, or procedure, say so. A daily balance method considers the balance outstanding on each day of a billing period.\n\nThe calculation may begin with an opening balance, add posted transactions, subtract credited payments and refunds, and include fees or adjustments as defined by the account terms. For a real account, the issuer's official and current terms must be checked. This synthetic sample is for experimenting with PDF extraction, section splitting, paragraph splitting, embeddings, and vector search. For this synthetic example only, assume a hypothetical monthly rate of three percent. A simple daily-rate approximation divides the monthly rate by the number of days used in the calculation. A real issuer may define different periodic rates, rounding rules, compounding conventions, and treatment for transaction categories. For chunking evaluation, keep this explanation with its heading and neighboring paragraphs when possible. A semantic retrieval system should preserve the context needed to interpret the statement accurately. This section explains a fictional method for calculating finance charges. The rates and rules here are invented for chunking experiments and are not actual SBI Card terms or current rates. The reader should distinguish the general concept from the fictional example. This example is not a contractual promise, current price, current interest rate, or representation of an actual bank policy. A daily balance method considers the balance outstanding on each day of a billing period. The calculation may begin with an opening balance, add posted transactions, subtract credited payments and refunds, and include fees or adjustments as defined by the account terms. When this topic appears in a customer question, retrieval should prefer passages that directly explain the requested concept rather than passages that merely share a common word. For this synthetic example only, assume a hypothetical monthly rate of three percent. A simple daily-rate approximation divides the monthly rate by the number of days used in the calculation."
+    ],
+    "source_metadata": [
+        {
+            "child_chunk_number": 1,
+            "page_end": 7,
+            "page_start": 7,
+            "parent_id": "c4d7745b0d5537f13f1562459855af79a7a6dcb3e72d6e7276158b7be800abe2",
+            "section_number": 3,
+            "section_title": "Interest-Free Period and Billing Cycle",
+            "source_file": "SBI_Credit_Card_Policy_Chunking_Test.pdf",
+            "word_count": 296
+        },
+        {
+            "child_chunk_number": 3,
+            "page_end": 7,
+            "page_start": 7,
+            "parent_id": "c4d7745b0d5537f13f1562459855af79a7a6dcb3e72d6e7276158b7be800abe2",
+            "section_number": 3,
+            "section_title": "Interest-Free Period and Billing Cycle",
+            "source_file": "SBI_Credit_Card_Policy_Chunking_Test.pdf",
+            "word_count": 272
+        },
+        {
+            "child_chunk_number": 4,
+            "page_end": 7,
+            "page_start": 7,
+            "parent_id": "c4d7745b0d5537f13f1562459855af79a7a6dcb3e72d6e7276158b7be800abe2",
+            "section_number": 3,
+            "section_title": "Interest-Free Period and Billing Cycle",
+            "source_file": "SBI_Credit_Card_Policy_Chunking_Test.pdf",
+            "word_count": 150
+        },
+        {
+            "child_chunk_number": 4,
+            "page_end": 6,
+            "page_start": 3,
+            "parent_id": "21644476acc510644e1acb5cfe2c8c0408688d364b56f9f59909acbddb42886b",
+            "section_number": 2,
+            "section_title": "Finance Charges and Interest Calculation",
+            "source_file": "SBI_Credit_Card_Policy_Chunking_Test.pdf",
+            "word_count": 333
+        },
+        {
+            "child_chunk_number": 6,
+            "page_end": 6,
+            "page_start": 3,
+            "parent_id": "21644476acc510644e1acb5cfe2c8c0408688d364b56f9f59909acbddb42886b",
+            "section_number": 2,
+            "section_title": "Finance Charges and Interest Calculation",
+            "source_file": "SBI_Credit_Card_Policy_Chunking_Test.pdf",
+            "word_count": 331
+        }
+    ]
+}

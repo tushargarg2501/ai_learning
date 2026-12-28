@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HireFlow — End-to-End Flow</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #172033;
+      background: #f4f7fb;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 40px 20px; }
+    main { max-width: 1100px; margin: auto; }
+    h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); }
+    .intro { color: #526078; margin: 10px 0 30px; }
+    .lane {
+      background: white; border: 1px solid #dfe6f0; border-radius: 16px;
+      padding: 22px; margin: 18px 0; box-shadow: 0 8px 24px #1720330b;
+    }
+    .lane h2 { margin: 0 0 16px; font-size: 1.15rem; }
+    .steps { display: grid; grid-template-columns: repeat(5, minmax(150px, 1fr)); gap: 24px; }
+    .steps.evaluate { grid-template-columns: repeat(5, minmax(150px, 1fr)); }
+    .step {
+      position: relative; min-height: 132px; padding: 16px;
+      border: 1px solid #d7e0ed; border-radius: 12px; background: #fbfcfe;
+    }
+    .step:not(:last-child)::after {
+      content: "→"; position: absolute; right: -21px; top: 45px;
+      color: #71819b; font-size: 1.2rem; font-weight: 700;
+    }
+    .num {
+      display: inline-grid; place-items: center; width: 25px; height: 25px;
+      border-radius: 50%; background: #e8efff; color: #254ea5;
+      font-size: .8rem; font-weight: 700; margin-bottom: 10px;
+    }
+    h3 { margin: 0 0 7px; font-size: .98rem; }
+    p { margin: 0; color: #59677d; font-size: .88rem; line-height: 1.45; }
+    .store { border-color: #b7d8ca; background: #f3fbf7; }
+    .model { border-color: #c9c1ef; background: #f7f5ff; }
+    .note {
+      margin-top: 20px; padding: 14px 16px; border-left: 4px solid #6b7ef2;
+      background: #eef1ff; color: #39466a; border-radius: 5px;
+      font-size: .9rem; line-height: 1.5;
+    }
+    .warning { border-left-color: #d97706; background: #fff7e8; color: #71440c; }
+    code { background: #eef2f8; padding: 1px 4px; border-radius: 4px; }
+    .section-label { margin: 28px 0 10px; color: #6a7890; font-size: .76rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .component-map { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .88rem; }
+    .component-map th, .component-map td { padding: 10px 12px; border-bottom: 1px solid #e6ebf2; text-align: left; vertical-align: top; }
+    .component-map th { color: #526078; font-size: .76rem; text-transform: uppercase; }
+    .component-map td:first-child { white-space: nowrap; font-weight: 600; }
+    .muted { color: #65738a; }
+    footer { color: #78859a; font-size: .82rem; margin-top: 24px; }
+    @media (max-width: 900px) {
+      .steps, .steps.evaluate { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .step:not(:last-child)::after { content: "↓"; right: 12px; top: auto; bottom: -24px; z-index: 1; }
+    }
+    @media (max-width: 520px) {
+      body { padding: 24px 12px; }
+      .lane { padding: 16px; }
+      .steps, .steps.evaluate { grid-template-columns: 1fr; gap: 14px; }
+      .step:not(:last-child)::after { content: "↓"; right: 16px; bottom: -19px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>HireFlow</h1>
+    <p class="intro">Complete implemented flow: browser UI → FastAPI → ingestion and Pinecone → retrieval, reranking, and Ollama evaluation.</p>
+
+    <section class="lane" aria-labelledby="entry-title">
+      <h2 id="entry-title">0. Application entry and browser UI</h2>
+      <div class="steps">
+        <article class="step"><span class="num">1</span><h3>Start API</h3><p><code>uvicorn api.main:app</code> creates the FastAPI app and mounts upload and evaluation routers under <code>/api</code>.</p></article>
+        <article class="step"><span class="num">2</span><h3>Serve screens</h3><p><code>GET /</code> serves <code>test_ui.html</code>. <code>GET /architecture</code> serves this diagram.</p></article>
+        <article class="step"><span class="num">3</span><h3>Check health</h3><p>Browser JavaScript calls <code>/health</code> when the page loads and every 15 seconds to show API connection status.</p></article>
+        <article class="step"><span class="num">4</span><h3>Load configuration</h3><p><code>config.py</code> loads HireFlow <code>.env</code>, then falls back to <code>langchain_learning/.env</code> for Pinecone credentials.</p></article>
+      </div>
+    </section>
+
+    <section class="lane" aria-labelledby="ingestion-title">
+      <h2 id="ingestion-title">A. Upload and ingestion — POST /api/upload/resumes</h2>
+      <div class="steps">
+        <article class="step"><span class="num">1</span><h3>Select resume file</h3><p><code>test_ui.html</code> is plain HTML/CSS/JavaScript (no UI class). <code>#zipInput</code> accepts one PDF or a ZIP of PDFs.</p></article>
+        <article class="step"><span class="num">2</span><h3>Send multipart request</h3><p><code>uploadResumes()</code> puts the file in <code>FormData</code> and POSTs to <code>/api/upload/resumes?use_celery=false</code>.</p></article>
+        <article class="step"><span class="num">3</span><h3>Receive + validate</h3><p>FastAPI <code>upload_resumes()</code> saves to a temp session directory; accepts PDF/ZIP, extracts PDFs from ZIP, rejects unsupported/empty uploads.</p></article>
+        <article class="step"><span class="num">4</span><h3>Schedule background work</h3><p>Default path uses FastAPI <code>BackgroundTasks</code> → <code>_process_sync()</code> → <code>ingest_resume()</code>, once per PDF.</p></article>
+        <article class="step model"><span class="num">5</span><h3>Read + split</h3><p><code>load_single_resume()</code> uses LlamaIndex PDF reader. <code>chunk_documents()</code> uses <code>SentenceSplitter</code>, size 512 and overlap 64.</p></article>
+      </div>
+      <div class="steps" style="margin-top:24px">
+        <article class="step"><span class="num">6</span><h3>Identify candidate</h3><p><code>build_candidate_id()</code> uses the first email found by regex, else a filename hash. Deduplication exists but its call in <code>pipeline.py</code> is commented out.</p></article>
+        <article class="step model"><span class="num">7</span><h3>Create embeddings</h3><p><code>embed_texts()</code> uses local Ollama <code>nomic-embed-text</code>, producing 768-dimensional vectors.</p></article>
+        <article class="step store"><span class="num">8</span><h3>Prepare Pinecone index</h3><p><code>_get_index()</code> creates the configured 768D cosine index if missing, waits until ready, and checks its dimension.</p></article>
+        <article class="step store"><span class="num">9</span><h3>Upsert vectors</h3><p><code>upsert_chunks()</code> writes vector ID <code>candidate_id_chunk</code>, embedding, text, file name, and chunk/page metadata.</p></article>
+        <article class="step"><span class="num">10</span><h3>Stored resume</h3><p>Vectors are stored in <code>hireflow-resumes-ollama</code> and become candidates for later retrieval.</p></article>
+      </div>
+    </section>
+
+    <section class="lane" aria-labelledby="evaluation-title">
+      <h2 id="evaluation-title">B. Job-description retrieval and candidate evaluation — POST /api/evaluate</h2>
+      <div class="steps evaluate">
+        <article class="step"><span class="num">1</span><h3>Submit job description</h3><p><code>runEvaluation()</code> sends JD text and slider <code>top_k</code> to <code>POST /api/evaluate</code>.</p></article>
+        <article class="step"><span class="num">2</span><h3>Validate request</h3><p>FastAPI <code>evaluate()</code> reads <code>EvaluateRequest</code>; uses requested top K or configured default.</p></article>
+        <article class="step model"><span class="num">3</span><h3>Build query vector</h3><p><code>evaluate_all()</code> calls <code>retrieve()</code>; <code>embed_query()</code> uses the same Ollama embedder as ingestion.</p></article>
+        <article class="step store"><span class="num">4</span><h3>Dense Pinecone search</h3><p><code>retrieve_candidates()</code> queries the resume index with cosine similarity for up to 20 chunks and reads metadata.</p></article>
+        <article class="step"><span class="num">5</span><h3>Unique candidates</h3><p>Repeated chunks are reduced to one result per candidate ID, keeping the first/best-ranked match.</p></article>
+      </div>
+      <div class="steps" style="margin-top:24px">
+        <article class="step model"><span class="num">6</span><h3>Rerank candidates</h3><p><code>rerank_candidates()</code> scores (JD, resume text) pairs using local <code>CrossEncoder</code>; selects top K.</p></article>
+        <article class="step"><span class="num">7</span><h3>Build evaluation prompt</h3><p><code>get_eval_prompt()</code> supplies the JD, resume, scoring guide, and Pydantic JSON format instructions.</p></article>
+        <article class="step model"><span class="num">8</span><h3>Generate assessment</h3><p>LangChain chain calls local Ollama <code>llama3.2:3b</code> once per candidate.</p></article>
+        <article class="step"><span class="num">9</span><h3>Parse + validate</h3><p><code>PydanticOutputParser</code> validates confidence score, verdict, strengths, gaps, and reasoning. Candidate errors are returned per item.</p></article>
+        <article class="step"><span class="num">10</span><h3>Return + render</h3><p>FastAPI returns JSON. UI renders candidate cards, scores, verdict badges, strengths, and gaps.</p></article>
+      </div>
+    </section>
+
+    <aside class="note">
+      <strong>Component map:</strong> These are the source files and responsibilities in the current project.
+      <table class="component-map">
+        <thead><tr><th>Area</th><th>Code</th><th>Responsibility</th></tr></thead>
+        <tbody>
+          <tr><td>Browser</td><td><code>test_ui.html</code></td><td>HTML/CSS screens, file selection, upload/evaluate JavaScript, health polling, and rendering results.</td></tr>
+          <tr><td>Web/API</td><td><code>api/main.py</code>, <code>api/routes/upload.py</code>, <code>api/routes/evaluate.py</code></td><td>FastAPI app, static HTML responses, health route, file upload, evaluation request and JSON response.</td></tr>
+          <tr><td>Ingestion</td><td><code>ingestion/pipeline.py</code>, <code>loader.py</code>, <code>chunker.py</code>, <code>metadata.py</code></td><td>PDF-to-text, chunking, candidate ID creation, and orchestration.</td></tr>
+          <tr><td>Persistence</td><td><code>ingestion/embedder.py</code>, <code>ingestion/vector_store.py</code></td><td>Ollama dense embeddings and Pinecone index creation/checking/upsert.</td></tr>
+          <tr><td>Retrieval</td><td><code>retrieval/chain.py</code>, <code>retriever.py</code>, <code>query_embedder.py</code>, <code>reranker.py</code></td><td>Embed JD, query Pinecone, deduplicate results, and rerank with CrossEncoder.</td></tr>
+          <tr><td>Generation</td><td><code>generation/eval_chain.py</code>, <code>prompt.py</code>, <code>llm.py</code>, <code>parser.py</code></td><td>Prompt Ollama per candidate and parse validated structured assessments.</td></tr>
+        </tbody>
+      </table>
+    </aside>
+    <aside class="note warning">
+      <strong>Async upload behavior:</strong> The current UI sets <code>use_celery=false</code>. FastAPI queues
+      <code>_process_sync()</code> as a background task and responds before parsing/embedding/upsert finishes.
+      The UI currently says “Indexed N resume(s)” on that early response; it really means accepted for processing.
+      Background failures are printed to the API log and are not reported to the UI.
+    </aside>
+    <aside class="note warning">
+      <strong>Optional path / current limits:</strong> A Celery branch exists behind <code>use_celery=true</code>,
+      but this project does not include the referenced <code>ingestion.tasks</code> or
+      <code>ingestion.celery_app</code> modules, so the active UI uses FastAPI background tasks instead.
+      Ingestion deduplication is also not active because its call is commented out. If Pinecone returns no
+      candidates, <code>/api/evaluate</code> responds 404; if an individual LLM evaluation fails, that candidate
+      receives an error item.
+    </aside>
+    <footer>Storage: Pinecone dense vectors and resume metadata. Local models: Ollama <code>nomic-embed-text</code> for ingestion/query embeddings and <code>llama3.2:3b</code> for assessments; local CrossEncoder reranking. Optional Langfuse traces record operation timings/counts and status only; resume/JD text, candidate IDs, and filenames are excluded.</footer>
+  </main>
+</body>
+</html>

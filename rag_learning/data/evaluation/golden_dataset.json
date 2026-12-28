@@ -1,0 +1,32 @@
+[
+  {
+    "id": "Q1",
+    "question": "What is the maximum monthly finance charge rate mentioned in the SBI Card policy document?",
+    "ground_truth": "The document states a finance-charge rate of up to 3.75% per month, equivalent to 45% per annum, for applicable cards. Certain secured and other card categories may have different rates, and the actual rate depends on the card variant and the terms communicated to the cardholder.",
+    "expected_section": "Finance charges and interest rates"
+  },
+  {
+    "id": "Q2",
+    "question": "What is the possible interest-free credit period, and when can it be suspended?",
+    "ground_truth": "The interest-free credit period may range from 20 to 50 days, subject to transaction and billing-cycle conditions. It is generally suspended when an earlier statement balance remains unpaid. Cash advances do not receive an interest-free period.",
+    "expected_section": "Interest-free credit period"
+  },
+  {
+    "id": "Q3",
+    "question": "What components are included when calculating the Minimum Amount Due, and what happens if the customer pays only the MAD?",
+    "ground_truth": "The Minimum Amount Due includes applicable GST, EMI amounts, fees and charges, finance charges, any overlimit amount, and a percentage of the remaining outstanding balance. The exact calculation and minimum floor depend on the current card terms and statement. Paying only the MAD can extend the repayment period and increase total interest paid.",
+    "expected_section": "Minimum Amount Due"
+  },
+  {
+    "id": "Q4",
+    "question": "From when are finance charges applied to cash advances, and do cash advances have an interest-free period?",
+    "ground_truth": "Finance charges on cash advances apply from the withdrawal or transaction date until repayment in full. Cash advances do not receive an interest-free period. They generally also attract a transaction fee.",
+    "expected_section": "Cash advances"
+  },
+  {
+    "id": "Q5",
+    "question": "What exact foreign currency markup percentage applies to every SBI credit card?",
+    "ground_truth": "The document does not specify one exact foreign currency markup percentage applicable to every SBI credit card. Fees vary by card variant. The cardholder should check the current MITC and product terms for the applicable percentage and calculation basis.",
+    "expected_section": "Other fees and charges"
+  }
+]

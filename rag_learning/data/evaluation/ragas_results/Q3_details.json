@@ -1,0 +1,66 @@
+{
+    "id": "Q3",
+    "question": "What components are included when calculating the Minimum Amount Due, and what happens if the customer pays only the MAD?",
+    "expected_section": "Minimum Amount Due",
+    "reference": "The Minimum Amount Due includes applicable GST, EMI amounts, fees and charges, finance charges, any overlimit amount, and a percentage of the remaining outstanding balance. The exact calculation and minimum floor depend on the current card terms and statement. Paying only the MAD can extend the repayment period and increase total interest paid.",
+    "generated_answer": "When calculating the Minimum Amount Due (MAD), the following components are typically considered:\n\n1. **Total Amount Due**: This is the sum of all amounts that need to be paid on the account, including principal, interest, fees, taxes, and any other charges.\n\n2. **Minimum Amount Due (MAD)**: This is the minimum payment required by the due date under the account terms. It is usually a percentage of the total amount due or a fixed amount, whichever is higher.\n\n3. **Past-Due Amount**: This is the amount of money that has been outstanding for more than the due date, which is added to the total amount due.\n\nIf the customer pays only the Minimum Amount Due (MAD), the following happens:\n\n- **Balance Outstanding**: The balance on the account will remain outstanding, meaning that a portion of the total amount due will not be paid off.\n- **Finance Charges**: The customer may incur finance charges, which are additional fees charged by the bank for not paying the full amount due.\n- **Interest**: If the account has an interest rate, the interest will accrue on the outstanding balance, increasing the amount of finance charges.\n- **Credit Score Impact**: Paying only the minimum can negatively impact the customer's credit score, as it indicates poor financial management.\n\nIt's important to note that the customer should always pay the full Minimum Amount Due (MAD) to avoid these consequences.",
+    "retrieved_contexts": [
+        "or procedure, say so. The Minimum Amount Due, often abbreviated as MAD, is the minimum payment required by the due date under the account terms. Paying only the minimum can leave a balance outstanding and may result in finance charges.\n\nFor a real account, the issuer's official and current terms must be checked. This synthetic sample is for experimenting with PDF extraction, section",
+        "4. Minimum Amount Due and Payment Allocation Approximate target length: 3,300 words (LONG TEST SECTION). The Minimum Amount Due, often abbreviated as MAD, is the minimum payment required by the due date under the account terms. Paying only the minimum can leave a balance outstanding and may result in finance charges. For chunking evaluation, keep this explanation with its heading and neighboring paragraphs when possible. A semantic retrieval system should preserve the context needed to interpret the statement accurately. A statement may show the total amount due, minimum amount due, due date, and past-due amount. These are different figures and should not be treated as interchangeable. The reader should distinguish the general concept from the fictional example. This example is not a contractual promise, current price, current interest rate, or representation of an actual bank policy. Payment allocation describes how a received payment is applied across outstanding balances. The order can matter when an account contains purchases, cash advances, fees, taxes, and balances with different rates. This sample does not state a real issuer's allocation order. When this topic appears in a customer question, retrieval should prefer passages that directly explain the requested concept rather than passages that merely share a common word. The Minimum Amount Due, often abbreviated as MAD, is the minimum payment required by the due date under the account terms. Paying only the minimum can leave a balance outstanding and may result in finance charges. A well-formed answer should identify the relevant condition, explain limitations, and avoid inventing missing details. If the source does not specify an amount, date, percentage, or procedure, say so. A statement may show the total amount due, minimum amount due, due date, and past-due amount. These are different figures and should not be treated as interchangeable.",
+        "rates. This sample does not state a real issuer's allocation order. A well-formed answer should identify the relevant condition, explain limitations, and avoid inventing missing details. If the source does not specify an amount, date, percentage, or procedure, say so.\n\nThe Minimum Amount Due, often abbreviated as MAD, is the minimum payment required by the due date under the account terms. Paying only the minimum can leave a balance outstanding and may result in finance charges. For a real account, the issuer's official and current terms must be checked. This synthetic sample is for experimenting with PDF extraction, section splitting, paragraph splitting, embeddings, and vector search. A statement may show the total amount due, minimum amount due, due date, and past-due amount. These are different figures and should not be treated as interchangeable. For chunking evaluation, keep this explanation with its heading and neighboring paragraphs when possible. A semantic retrieval system should preserve the context needed to interpret the statement accurately.",
+        "be checked. This synthetic sample is for experimenting with PDF extraction, section splitting, paragraph splitting, embeddings, and vector search. The Minimum Amount Due, often abbreviated as MAD, is the minimum payment required by the due date under the account terms.\n\nPaying only the minimum can leave a balance outstanding and may result in finance charges. For chunking evaluation, keep this explanation with its heading and neighboring paragraphs when possible. A semantic retrieval system should preserve the context needed to interpret the statement accurately. A statement may show the total amount due, minimum amount due, due date, and past-due amount. These are different figures and should not be treated as interchangeable. The reader should distinguish the general concept from the fictional example. This example is not a contractual promise, current price, current interest rate, or representation of an actual bank policy. Payment allocation describes how a received payment is applied across outstanding balances. The order can matter when an account contains purchases, cash advances, fees, taxes, and balances with different rates. This sample does not state a real issuer's allocation order. When this topic appears in a customer question, retrieval should prefer passages that directly explain the requested concept rather than passages that merely share a common word. The Minimum Amount Due, often abbreviated as MAD, is the minimum payment required by the due date under the account terms. Paying only the minimum can leave a balance outstanding and may result in finance charges. A well-formed answer should identify the relevant condition, explain limitations, and avoid inventing missing details. If the source does not specify an amount, date, percentage, or procedure, say so. A statement may show the total amount due, minimum amount due, due date, and past-due amount. These are different figures and should not be treated as interchangeable. For a real account, the issuer's official and current terms must be checked. This synthetic sample is for experimenting with PDF extraction, section splitting, paragraph splitting, embeddings, and vector search.",
+        "Payment allocation describes how a received payment is applied across outstanding balances. The order can matter when an account contains purchases, cash advances, fees, taxes, and balances with different rates. This sample does not state a real issuer's allocation order.\n\nWhen this topic appears in a customer question, retrieval should prefer passages that directly explain the requested concept rather than passages that merely share a common word. The Minimum Amount Due, often abbreviated as MAD, is the minimum payment required by the due date under the account terms. Paying only the minimum can leave a balance outstanding and may result in finance charges. A well-formed answer should identify the relevant condition, explain limitations, and avoid inventing missing details. If the source does not specify an amount, date, percentage, or procedure, say so. A statement may show the total amount due, minimum amount due, due date, and past-due amount. These are different figures and should not be treated as interchangeable. For a real account, the issuer's official and current terms must be checked. This synthetic sample is for experimenting with PDF extraction, section splitting, paragraph splitting, embeddings, and vector search. Payment allocation describes how a received payment is applied across outstanding balances. The order can matter when an account contains purchases, cash advances, fees, taxes, and balances with different rates. This sample does not state a real issuer's allocation order. For chunking evaluation, keep this explanation with its heading and neighboring paragraphs when possible. A semantic retrieval system should preserve the context needed to interpret the statement accurately. The Minimum Amount Due, often abbreviated as MAD, is the minimum payment required by the due date under the account terms. Paying only the minimum can leave a balance outstanding and may result in finance charges. The reader should distinguish the general concept from the fictional example. This example is not a contractual promise, current price, current interest rate, or representation of an actual bank policy."
+    ],
+    "source_metadata": [
+        {
+            "child_chunk_number": 7,
+            "page_end": 11,
+            "page_start": 8,
+            "parent_id": "0b6aeb2999d5b54eec258ae1db221184bc2840081185e83cb58c880ed90248b7",
+            "section_number": 4,
+            "section_title": "Minimum Amount Due and Payment Allocation",
+            "source_file": "SBI_Credit_Card_Policy_Chunking_Test.pdf",
+            "word_count": 63
+        },
+        {
+            "child_chunk_number": 1,
+            "page_end": 11,
+            "page_start": 8,
+            "parent_id": "0b6aeb2999d5b54eec258ae1db221184bc2840081185e83cb58c880ed90248b7",
+            "section_number": 4,
+            "section_title": "Minimum Amount Due and Payment Allocation",
+            "source_file": "SBI_Credit_Card_Policy_Chunking_Test.pdf",
+            "word_count": 295
+        },
+        {
+            "child_chunk_number": 3,
+            "page_end": 11,
+            "page_start": 8,
+            "parent_id": "0b6aeb2999d5b54eec258ae1db221184bc2840081185e83cb58c880ed90248b7",
+            "section_number": 4,
+            "section_title": "Minimum Amount Due and Payment Allocation",
+            "source_file": "SBI_Credit_Card_Policy_Chunking_Test.pdf",
+            "word_count": 161
+        },
+        {
+            "child_chunk_number": 5,
+            "page_end": 11,
+            "page_start": 8,
+            "parent_id": "0b6aeb2999d5b54eec258ae1db221184bc2840081185e83cb58c880ed90248b7",
+            "section_number": 4,
+            "section_title": "Minimum Amount Due and Payment Allocation",
+            "source_file": "SBI_Credit_Card_Policy_Chunking_Test.pdf",
+            "word_count": 329
+        },
+        {
+            "child_chunk_number": 13,
+            "page_end": 11,
+            "page_start": 8,
+            "parent_id": "0b6aeb2999d5b54eec258ae1db221184bc2840081185e83cb58c880ed90248b7",
+            "section_number": 4,
+            "section_title": "Minimum Amount Due and Payment Allocation",
+            "source_file": "SBI_Credit_Card_Policy_Chunking_Test.pdf",
+            "word_count": 323
+        }
+    ]
+}

@@ -1,0 +1,5 @@
+,average_score
+llm_context_precision_with_reference,0.799999999984
+context_recall,0.8
+faithfulness,0.7
+factual_correctness(mode=f1),0.406
